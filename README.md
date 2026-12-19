@@ -216,6 +216,35 @@ On an existing discussion, T3 handles image attachments and structured canvas pr
 
 To set this up on another installation, install Chromium on the Strata host with `npx playwright install chromium --only-shell` or set `STRATA_CHROMIUM_EXECUTABLE` to an absolute path to a compatible Chromium browser. Build the production assets, including the snapshot page. On the primary T3 computer, add a Streamable HTTP MCP server named `strata` with the Strata workspace URL followed by `/api/agent/mcp`. Use the private HTTPS address when T3 runs on another computer. Start a new discussion if an already loaded session has the old tool list. Rendering runs on demand in an isolated offline browser and releases it after 15 idle seconds.
 
+### Read canvases directly from T3 Code
+
+Open **Agents** and select the key beside a discussion, or choose **Chat options → Canvas read access**. For a T3 thread you haven't linked yet, use **Open from T3 Code** first. Select a scope and choose **Issue read key**. Each thread starts with access off.
+
+- **This project** covers its working canvases and saved versions.
+- **Project and subprojects** follows current links down through nested projects. Removing the last live link removes that route to the child, even when an older version still references it.
+- **All projects** includes every current and future project in this workspace.
+
+In that same T3 thread, try “Use `read_canvas` to inspect the design and implement the scheduler.” The tool lists permitted projects, canvases and versions, then reads components, notes, connections and image snapshots. If an older session lacks the tool, choose **Restart agent session** in T3 Code’s command palette when idle. The thread keeps its history.
+
+Use the same dialog to change the scope or **Revoke key**. The key follows the native thread across renames and repeated imports. Archiving its original Strata discussion or deleting its original project revokes it. Disconnecting T3 pauses reads. Revocation stops future reads and cannot erase material already received. The key gives no access to discussion history, messaging or editing through this tool. An agent with unrestricted computer access can still use the permissions of your operating system account.
+
+#### Install the canvas reader
+
+On each computer running Codex through T3, keep [the stdio connector](scripts/strata-reader.mjs) in a trusted location outside project checkouts. Use Node.js 24.2 or newer. Run the following once from the repository or packaged release to create a machine signing key.
+
+```sh
+umask 077
+reader="$HOME/.local/share/strata-reader"
+mkdir -p "$reader"
+cp scripts/strata-reader.mjs "$reader/"
+node "$reader/strata-reader.mjs" --init "$reader/identity.pem" > "$reader/public.pem"
+```
+
+1. Copy only `public.pem` to the Strata host as `<Strata data directory>/canvas-readers/<T3 environment ID>.pem`. Use the executing computer’s T3 environment ID. Restart Strata when idle to load the public key.
+2. Add a stdio MCP server named `strata_canvas` in T3 with the absolute Node executable as its command. Supply four arguments in order — the absolute connector path, Strata’s HTTPS origin without a trailing slash (or `http://127.0.0.1:4317` on the same host), the T3 environment ID and the absolute path to `identity.pem`. Keep the existing `strata` HTTP server for turn-specific tools.
+
+The connector signs each request using the thread ID T3 supplies to the process. Strata checks the current key for that computer and thread on every read. No secret goes in a prompt or project backup. Sessions without the T3 identity variables cannot read canvases through this connector.
+
 ### Full canvas access
 
 In **Design** or **Delegate**, turn on **Full canvas access** below the message box. Try “Implement the changes we agreed on and add them to the canvas.” The switch starts off in new discussions and stays on for this one until you turn it off or archive it. **Ask** stays text-only and **Decision** stays local. A new prompt on the canvas carries its choice into the discussion it creates.

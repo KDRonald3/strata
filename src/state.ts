@@ -137,6 +137,7 @@ export type Dialog =
         | 'saveError'
     }
   | { kind: 'connect'; intent?: 'import' | 'target' | 'account' | 'thread' }
+  | { kind: 'canvasKey'; projectId: string; threadId: string; back?: 'agents' | 'threads' | 'transcript' }
   | {
       kind: 'askParent'
       projectId: string

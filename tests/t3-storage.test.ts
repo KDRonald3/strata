@@ -109,3 +109,41 @@ test('deleting a discussion or project removes every host’s links only for the
     assert.equal(store.config(other.id).bindings[thread].threadId, 'native')
   }
 })
+
+test('canvas read keys follow one native agent and are cleared by rebind, deletion and host change', (t) => {
+  const open = fixture(t)
+  const db = open()
+  db.useEnvironment('main')
+  const [one, two] = [blankProject('One'), blankProject('Two')]
+  db.save(0, { schema: 1, projects: [one, two] })
+  const native = 'native'
+  const agent = { ...target('Laptop'), threadId: native }
+  const thread = one.threads[0].id
+  const alternate = two.threads[0].id
+  db.binding(one.id, thread, agent)
+  db.binding(two.id, alternate, agent)
+  const issue = () => db.setCanvasKey(one.id, thread, 'main', native, null, 'tree')
+  const key = () => db.canvasKey('main', native)
+  issue()
+  const first = key()!
+  assert(!db.canvasKey('peer', native))
+  db.binding(one.id, thread, { ...agent, environmentLabel: 'Renamed' })
+  assert.deepEqual(key(), first)
+  db.setCanvasKey(two.id, alternate, 'main', native, first.id, 'all')
+  assert.equal(key()!.projectId, one.id)
+  assert.throws(() => db.setCanvasKey(two.id, alternate, 'main', native, first.id, null))
+  db.binding(one.id, thread, { ...agent, environmentId: 'peer' })
+  assert(!key())
+  db.binding(one.id, thread, agent)
+  issue()
+  db.binding(one.id, thread, { ...agent, threadId: 'different' })
+  assert(!key())
+  db.binding(one.id, thread, agent)
+  issue()
+  db.deleteProject(db.revision, one.id)
+  assert(!key())
+  db.setCanvasKey(two.id, alternate, 'main', native, null, 'project')
+  assert(key())
+  db.useEnvironment('different')
+  assert(!key())
+})

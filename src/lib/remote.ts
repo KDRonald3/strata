@@ -72,9 +72,15 @@ export type RemoteThread = {
   runtimeMode?: RuntimeMode
   waitingForInput?: boolean
 }
+export const canvasScope = z.enum(['project', 'tree', 'all'])
+export type CanvasScope = z.infer<typeof canvasScope>
+// This ID identifies a permission revision for concurrent tabs. It is never a credential.
+export type CanvasKey = { id: string; projectId: string; scope: CanvasScope; createdAt: number }
 export type ProjectConnection = {
   target?: T3Target
   bindings: Record<string, RemoteBinding & { readOnly?: boolean }>
+  canvasKeys?: Record<string, CanvasKey>
+  canvasReaders?: string[]
 }
 export type SearchStatus = {
   available: boolean

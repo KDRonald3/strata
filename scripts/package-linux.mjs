@@ -82,6 +82,7 @@ async function packageApp() {
     )
   await rename(join(root, 'dist/.vite/license.md'), join(root, 'licenses/frontend.md'))
   await copy('scripts/open.sh')
+  await copy('scripts/strata-reader.mjs')
   for (const name of ['strata.service', 'strata.socket', 'tailscale.sh'])
     await copy('scripts/linux/' + name, 'scripts/' + name)
   await copy('scripts/linux/install.sh', 'install.sh')

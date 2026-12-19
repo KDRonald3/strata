@@ -17,7 +17,7 @@ import { assertValidDesign } from '../src/lib/portable.ts'
 import { assertProjectLinks } from '../src/lib/project-integrity.ts'
 import { replaceBoard, type BoardUpdate } from '../src/lib/board-save.ts'
 import { maxRequestBytes, maxRequestMiB } from '../src/lib/limits.ts'
-import type { ProjectConnection, RemoteBinding, T3Target } from '../src/lib/remote.ts'
+import type { CanvasKey, CanvasScope, ProjectConnection, RemoteBinding, T3Target } from '../src/lib/remote.ts'
 
 export class Conflict extends Error {}
 
@@ -77,6 +77,16 @@ export class Storage {
       PRAGMA busy_timeout=4000;
       CREATE TABLE IF NOT EXISTS workspace(id INTEGER PRIMARY KEY CHECK (id=1), rev INTEGER NOT NULL, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS bindings(project TEXT, thread TEXT, config TEXT NOT NULL, PRIMARY KEY (project,thread));
+      CREATE TABLE IF NOT EXISTS connection_owner(id INTEGER PRIMARY KEY CHECK(id=1), environment TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS canvas_keys(
+        host TEXT, machine TEXT, native TEXT, project TEXT, thread TEXT, grant_data TEXT NOT NULL,
+        PRIMARY KEY(host,machine,native),
+        FOREIGN KEY(project,thread) REFERENCES bindings(project,thread) ON DELETE CASCADE
+      );
+      CREATE TRIGGER IF NOT EXISTS unbind_canvas_key AFTER UPDATE OF config ON bindings
+        WHEN OLD.config->>'threadId' IS NOT NEW.config->>'threadId'
+          OR OLD.config->>'environmentId' IS NOT NEW.config->>'environmentId'
+        BEGIN DELETE FROM canvas_keys WHERE project=OLD.project AND thread=OLD.thread; END;
       CREATE TABLE IF NOT EXISTS board_edits(project TEXT, board TEXT, rev INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (project,board)) WITHOUT ROWID;
       CREATE TRIGGER IF NOT EXISTS protect_board_edits BEFORE UPDATE ON workspace
         WHEN EXISTS(SELECT 1 FROM board_edits)
@@ -219,8 +229,16 @@ export class Storage {
         const next = workspace.projects.find((p) => p.id === old.id)
         if (!next) this.removeBindings(old.id)
         else
-          for (const t of old.threads)
-            if (!next.threads.some((n) => n.id === t.id)) this.removeBindings(old.id, t.id)
+          for (const t of old.threads) {
+            const after = next.threads.find((n) => n.id === t.id)
+            if (!after) this.removeBindings(old.id, t.id)
+            else if (!t.archived && after.archived)
+              this.db
+                .prepare(
+                  "DELETE FROM canvas_keys WHERE substr(project, instr(project, ':') + 1)=? AND thread=?",
+                )
+                .run(old.id, t.id)
+          }
       }
     })
     this.workspace = workspace
@@ -252,9 +270,6 @@ export class Storage {
         throw new Error('T3 Code did not confirm the configured environment.')
       return
     }
-    this.db.exec(
-      'CREATE TABLE IF NOT EXISTS connection_owner(id INTEGER PRIMARY KEY CHECK(id=1), environment TEXT NOT NULL)',
-    )
     const previous = this.db.prepare('SELECT environment FROM connection_owner WHERE id=1').get()
     if (previous?.environment === environmentId) return
     this.db.exec('BEGIN IMMEDIATE')
@@ -266,6 +281,67 @@ export class Storage {
       this.db.exec('ROLLBACK')
       throw error
     }
+  }
+
+  primaryId() {
+    return (
+      this.remoteEnvironmentId ??
+      (this.db.prepare('SELECT environment FROM connection_owner WHERE id=1').get()?.environment as
+        string | undefined)
+    )
+  }
+
+  // One permission per native thread, even when attached in several projects.
+  // The issuing discussion owns its lifetime. Its ID is not an access token.
+  canvasKeyCount() {
+    return this.db.prepare('SELECT count(*) AS n FROM canvas_keys').get()!.n
+  }
+
+  canvasKey(machine: string, native: string): CanvasKey | undefined {
+    const row = this.db
+      .prepare('SELECT grant_data FROM canvas_keys WHERE host=? AND machine=? AND native=?')
+      .get(this.bindingKey(''), machine, native)
+    if (row) return JSON.parse(String(row.grant_data))
+  }
+
+  setCanvasKey(
+    projectId: string,
+    threadId: string,
+    machine: string,
+    native: string,
+    expected: string | null,
+    scope: CanvasScope | null,
+  ) {
+    const binding = this.config(projectId).bindings[threadId]
+    const thread = this.project(projectId).threads.find((t) => t.id === threadId)
+    const current = this.canvasKey(machine, native)
+    if (
+      !thread ||
+      thread.archived ||
+      binding?.threadId !== native ||
+      (binding.environmentId ?? this.primaryId()) !== machine ||
+      (current?.id ?? null) !== expected
+    )
+      throw new Conflict('The agent or its read key changed. Reopen canvas read access.')
+    const host = this.bindingKey('')
+    if (!scope) {
+      this.db
+        .prepare('DELETE FROM canvas_keys WHERE host=? AND machine=? AND native=?')
+        .run(host, machine, native)
+      return
+    }
+    const key: CanvasKey = {
+      id: uid(),
+      projectId: current?.projectId ?? projectId,
+      scope,
+      createdAt: Date.now(),
+    }
+    this.db
+      .prepare(
+        `INSERT INTO canvas_keys VALUES(?,?,?,?,?,?)
+      ON CONFLICT(host,machine,native) DO UPDATE SET grant_data=excluded.grant_data`,
+      )
+      .run(host, machine, native, this.bindingKey(projectId), threadId, JSON.stringify(key))
   }
 
   project(id: string) {
@@ -289,7 +365,9 @@ export class Storage {
     if (!config) this.db.prepare('DELETE FROM bindings WHERE project=? AND thread=?').run(key, threadId)
     else
       this.db
-        .prepare('INSERT OR REPLACE INTO bindings VALUES(?,?,?)')
+        .prepare(
+          'INSERT INTO bindings VALUES(?,?,?) ON CONFLICT(project,thread) DO UPDATE SET config=excluded.config',
+        )
         .run(key, threadId, JSON.stringify(config))
   }
   close() {

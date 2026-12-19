@@ -1,8 +1,8 @@
 // Opt in at process launch only. This file is never imported by Strata.
 // STRATA_DATA_DIR=$(mktemp -d) STRATA_SIMULATE_T3=1 node --import tsx \
 //   --import ./e2e/support/simulated-t3.ts server/index.ts --port 4388
-import { createHash, randomUUID } from 'node:crypto'
-import { realpathSync } from 'node:fs'
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, sep } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -21,6 +21,13 @@ process.env.T3CODE_HOME = join(data, 'no-live-t3')
 process.env.STRATA_T3_BINARY = join(data, 'no-live-t3', 'missing')
 
 const local = 'demo-laptop'
+// Only the simulated primary has a canvas connector. Discard its private key.
+const readers = join(data, 'canvas-readers')
+mkdirSync(readers, { recursive: true })
+writeFileSync(
+  join(readers, local + '.pem'),
+  generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }),
+)
 const labels = new Map([
   [local, 'Demo Laptop'],
   ['demo-studio', 'Demo Workstation'],

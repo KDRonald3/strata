@@ -19,7 +19,7 @@ import { hasPrompt, hasWords, promptText } from '../src/lib/citation-text.ts'
 import { boardUpdateSchema, sameBoardSearchContent } from '../src/lib/board-save.ts'
 import { applyThreadUpdate, threadUpdateSchema } from '../src/lib/thread-save.ts'
 import { embeddingDocuments } from '../src/lib/documents.ts'
-import { accessSchema, allowedModes, targetSchema, type Access } from '../src/lib/remote.ts'
+import { accessSchema, allowedModes, canvasScope, targetSchema, type Access } from '../src/lib/remote.ts'
 import { sameTarget } from '../src/lib/target.ts'
 import { same } from '../src/lib/project-integrity.ts'
 import { maxRequestBytes } from '../src/lib/limits.ts'
@@ -38,6 +38,8 @@ import { SemanticIndex } from './semantic.ts'
 import { handleSnapshotMcp, SnapshotError } from './snapshot-mcp.ts'
 import { SnapshotRenderer } from './snapshot-renderer.ts'
 import { CanvasSnapshots } from './snapshots.ts'
+import { CanvasReaders } from './canvas-reader.ts'
+import { readCanvas, type canvasRead } from './canvas-read.ts'
 import { parentDirectory, ParentQuestions, type ParentSource, type Question } from './parent-questions.ts'
 import { activeContacts, contacts, manualContact, prepareInquiry, resolveContact } from './parent-routing.ts'
 import { FollowUps, type QueuedTurn } from './follow-ups.ts'
@@ -45,6 +47,15 @@ import { FollowUps, type QueuedTurn } from './follow-ups.ts'
 const projectInput = z.object({ projectId: id })
 const threadInput = projectInput.extend({ threadId: id })
 const serverKey = z.string().min(1).max(500)
+const keyInput = threadInput
+  .extend({
+    viaEnvironmentId: serverKey.optional(),
+    environmentId: serverKey.optional(),
+    externalId: serverKey,
+    expected: id.nullable(),
+    scope: canvasScope.nullable(),
+  })
+  .strict()
 const connectInput = z.union([
   z.strictObject({ access: accessSchema }),
   z.strictObject({
@@ -104,6 +115,8 @@ export class Api {
   private followUps: FollowUps
   private semantic: SemanticIndex
   private snapshots: CanvasSnapshots
+  private readers: CanvasReaders
+  private renderer: SnapshotRenderer
   private parentQuestions = new ParentQuestions(
     (request, signal) => this.deliverParent(request, signal),
     (source, agent) => resolveContact(this.store, this.runs, source, agent),
@@ -129,7 +142,9 @@ export class Api {
   ) {
     if (tailnet) this.tailnetUrl = tailnet.origin + '/'
     this.store = new Storage(data, remote?.environmentId)
-    this.snapshots = new CanvasSnapshots(new SnapshotRenderer(dist, (image) => this.store.images.read(image)))
+    this.renderer = new SnapshotRenderer(dist, (image) => this.store.images.read(image))
+    this.snapshots = new CanvasSnapshots(this.renderer)
+    this.readers = new CanvasReaders(data, this.store)
     this.semantic = new SemanticIndex(this.store.db)
     if (this.semantic.enabled) this.semantic.update(embeddingDocuments(this.store.workspace))
     this.t3 = new T3Mcp(data, { t3Link: tailnet?.t3Link, remote })
@@ -249,7 +264,41 @@ export class Api {
     }
   }
   private configEvent(projectId: string) {
-    this.broadcast({ type: 'config', projectId, config: this.store.config(projectId) })
+    this.broadcast({ type: 'config', projectId, config: this.readers.connection(projectId) })
+  }
+  private refreshKeys() {
+    for (const p of this.store.workspace.projects) this.configEvent(p.id)
+  }
+
+  private async readDesign(
+    req: IncomingMessage,
+    body: unknown,
+    args: z.infer<typeof canvasRead>,
+    signal: AbortSignal,
+  ) {
+    const check = this.readers.authorize(req.headers['x-strata-reader'], body)
+    const epoch = this.connectionEpoch
+    const status = await this.t3.discover()
+    const current = () => {
+      if (
+        !status.connected ||
+        !status.environmentId ||
+        this.store.primaryId() !== status.environmentId ||
+        this.changingConnection ||
+        this.connectionEpoch !== epoch
+      )
+        throw new SnapshotError('Reconnect the original T3 computer in Strata to read canvases.')
+      signal.throwIfAborted()
+      return readCanvas(this.store.workspace, check(), args)
+    }
+    const { text, board } = current()
+    const info = { type: 'text', text }
+    if (!board) return [info]
+    const image = await this.renderer.render(board, { region: args.region, signal })
+    // Recheck the grant and its live project links after a slow render.
+    if (!same(current().board, board))
+      throw new SnapshotError('The canvas changed while rendering. Request it again.')
+    return [info, { type: 'image', mimeType: image.mimeType, data: image.bytes.toString('base64') }]
   }
   private idle() {
     if (this.followUps.busy || this.runs.list().some((j) => j.state === 'running'))
@@ -585,7 +634,7 @@ export class Api {
 
   private connections() {
     const s = this.store
-    return Object.fromEntries(s.workspace.projects.map((p) => [p.id, s.config(p.id)]))
+    return Object.fromEntries(s.workspace.projects.map((p) => [p.id, this.readers.connection(p.id)]))
   }
   private currentJobs() {
     return this.runs
@@ -602,7 +651,7 @@ export class Api {
       throw new Error('A T3 Code connection change is in progress.')
     // A tab opened before a service restart may still be displaying a
     // different T3 host's permissions, project picker or list of threads.
-    if (['/api/t3/disconnect', '/api/t3/target', '/api/t3/attach'].includes(path)) {
+    if (['/api/t3/disconnect', '/api/t3/target', '/api/t3/attach', '/api/t3/canvas-key'].includes(path)) {
       const { viaEnvironmentId } = z.object({ viaEnvironmentId: serverKey.optional() }).parse(data)
       if (viaEnvironmentId !== this.remote?.environmentId)
         throw new Conflict('The T3 connection changed. Reload Strata to check the computer.')
@@ -641,7 +690,9 @@ export class Api {
           !same(queue, input.queue.sort())
         )
           throw new Conflict('The project or its agents changed. Review the details before deleting.')
+        const keys = s.canvasKeyCount()
         const revision = s.deleteProject(input.revision, projectId)
+        if (keys !== s.canvasKeyCount()) this.refreshKeys()
         // Commit first. A refused or failed write must never interrupt work.
         // No await here, so a queued launch cannot race between these steps.
         this.followUps.prune()
@@ -707,7 +758,9 @@ export class Api {
           )
             throw new Error('Stop the agent before replacing its request or reply.')
         }
+        const keys = 'workspace' in input ? s.canvasKeyCount() : undefined
         const rev = s.save(input.revision, workspace, undefined, 'thread' in input)
+        if (keys !== undefined && keys !== s.canvasKeyCount()) this.refreshKeys()
         if ('workspace' in input) this.followUps.prune()
         this.indexSoon()
         const notice = { type: 'saved', revision: rev, client: input.client }
@@ -741,6 +794,29 @@ export class Api {
       }
       case '/api/t3/disconnect':
         return this.changeConnection()
+      case '/api/t3/canvas-key': {
+        const { projectId, threadId, environmentId, externalId, expected, scope } = keyInput.parse(data)
+        if (scope) {
+          const epoch = this.connectionEpoch
+          const status = await this.t3.discover()
+          if (
+            !status.connected ||
+            !status.environmentId ||
+            epoch !== this.connectionEpoch ||
+            (s.primaryId() && s.primaryId() !== status.environmentId)
+          )
+            throw new Conflict('Reconnect the original T3 computer and check this thread.')
+          s.useEnvironment(status.environmentId)
+        }
+        const machine = environmentId ?? s.primaryId()
+        if (!machine || (scope && !this.readers.configured(machine)))
+          throw new Error('Set up the Strata canvas connector on this T3 computer.')
+        if (s.config(projectId).bindings[threadId]?.environmentId !== environmentId)
+          throw new Conflict('The linked T3 computer changed. Reopen canvas read access.')
+        s.setCanvasKey(projectId, threadId, machine, externalId, expected, scope)
+        this.refreshKeys()
+        return this.readers.connection(projectId)
+      }
       case '/api/t3/machines':
         return this.catalog.machines()
       case '/api/t3/catalog': {
@@ -801,7 +877,7 @@ export class Api {
         s.project(projectId)
         s.binding(projectId, '', target)
         this.configEvent(projectId)
-        return s.config(projectId)
+        return this.readers.connection(projectId)
       }
       case '/api/run': {
         const input = runInput.parse(data)
@@ -874,7 +950,7 @@ export class Api {
       return
     }
     const imageRoute = path === '/api/images' || path.startsWith('/api/images/')
-    const snapshotRoute = path === '/api/agent/mcp'
+    const snapshotRoute = path === '/api/agent/mcp' || path === '/api/agent/reader'
     if (!imageRoute && !snapshotRoute && (req.method !== 'POST' || req.headers['x-strata'] !== '1'))
       return respond(res, { error: 'Open Strata locally.' }, 403)
     // A remote operation can outlive the browser connection that started it.
@@ -889,6 +965,9 @@ export class Api {
           (args, signal) => this.parentQuestions.ask(args, signal),
           (args) =>
             this.parentQuestions.list(args, (source) => activeContacts(this.store, this.runs, source)),
+          path === '/api/agent/reader'
+            ? (body, args, signal) => this.readDesign(req, body, args, signal)
+            : undefined,
         )
       const result = await this.route(path, await readJson(req))
       await sendResult(req, res, result)

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
+import { createInterface } from 'node:readline'
+import { SnapshotRenderer } from '../server/snapshot-renderer.ts'
 import { once } from 'node:events'
 import { mkdir, mkdtemp, rm, symlink, truncate, writeFile } from 'node:fs/promises'
 import { createServer, request } from 'node:http'
@@ -106,7 +108,7 @@ async function fixture(t: TestContext) {
   const state = () => post<State>('state')
   const save = (workspace: Workspace, revision: number, status = 200) =>
     post<{ revision: number }>('save', { workspace, revision, client: 'editor' }, status)
-  return { url, restart, state, save, send, post, canSuspend: () => api.canSuspend() }
+  return { folder, url, restart, state, save, send, post, canSuspend: () => api.canSuspend() }
 }
 
 async function listeningServer(t: TestContext) {
@@ -1264,3 +1266,94 @@ test('only a pair of saved designs in this project can accompany the pending que
   assert.match(sent[0], /Memory isolation/)
   assert.doesNotMatch(sent[0], /Private unrelated design/)
 })
+
+test(
+  'a signed T3 thread gains only its own live reads and loses even pending images on revoke',
+  { timeout: 12000 },
+  async (t) => {
+    const { folder, url, state, post, restart } = await fixture(t)
+    const dir = join(folder, 'canvas-readers')
+    await mkdir(dir)
+    const script = 'scripts/strata-reader.mjs'
+    const file = join(folder, 'private.pem')
+    await writeFile(join(dir, 'main.pem'), execFileSync(process.execPath, [script, '--init', file]))
+    let connected = true
+    t.mock.method(T3Mcp.prototype, 'discover', async () => ({ connected, environmentId: 'main' }))
+    const externalId = 'mcp:launch:reader'
+    const imported = newThread('Builder')
+    t.mock.method(Catalog.prototype, 'transcript', async () => ({
+      thread: imported,
+      binding: { ...target, environmentId: undefined, threadId: externalId },
+      readOnly: false,
+    }))
+    const { id: projectId, boards } = (await state()).workspace.projects[0]
+    const { thread } = await post<{ thread: Thread }>('t3/attach', { projectId, externalId })
+    const threadId = thread.id
+    const before = (await state()).workspace
+    const grant = { projectId, threadId, externalId, expected: null, scope: 'project' }
+    const route = 't3/canvas-key'
+    await post(route, grant, 400) // no trusted connector until the next start
+    restart()
+    let id = 0
+    const message = (args = {}) => ({
+      jsonrpc: '2.0',
+      id: ++id,
+      method: 'tools/call',
+      params: { name: 'read_canvas', arguments: args },
+    })
+    function connector(native: string) {
+      const child = spawn(process.execPath, [script, new URL(url).origin, 'main', file], {
+        env: { T3CODE_THREAD_ID: native, T3CODE_MCP_SERVER: '1' },
+      })
+      t.after(() => {
+        child.kill()
+      })
+      const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
+      return async (body: object) => {
+        child.stdin.write(JSON.stringify(body) + '\n')
+        const reply = JSON.parse((await lines.next()).value!)
+        assert.equal(reply.id, (body as { id: number }).id)
+        return reply
+      }
+    }
+    const agent = connector(externalId)
+    const tools = (await agent({ jsonrpc: '2.0', id: ++id, method: 'tools/list' })).result.tools
+    assert.deepEqual(
+      tools.map((tool: { name: string }) => tool.name),
+      ['read_canvas'],
+    )
+    assert.doesNotMatch(JSON.stringify(tools), /pattern|threadId|private.pem/)
+    assert((await agent(message())).result.isError)
+    await post(route, { ...grant, externalId: 'different' }, 409)
+    const key = (await post<ProjectConnection>(route, grant)).canvasKeys![threadId]
+    await post(route, grant, 409)
+    await post('t3/attach', { projectId, externalId })
+    restart()
+    const current = await state()
+    assert.deepEqual(current.workspace, before)
+    assert.deepEqual(current.connections[projectId].canvasKeys, { [threadId]: key })
+    assert(!JSON.stringify(current).includes('PRIVATE KEY'))
+    const board = { projectId, boardId: boards[0].id }
+    assert.equal(JSON.parse((await agent(message(board))).result.content[0].text).title, boards[0].title)
+    assert((await connector('other')(message())).result.isError)
+    assert((await post<{ result: { isError: boolean } }>('agent/reader', message(board))).result.isError)
+    assert((await agent(message({ ...board, threadId: externalId }))).error)
+    assert((await agent(message({ ...board, operations: [] }))).error)
+    const started = gate(),
+      pending = gate()
+    t.mock.method(SnapshotRenderer.prototype, 'render', async () => {
+      started.release()
+      await pending.pending
+      return { mimeType: 'image/png', bytes: Buffer.from('pixels') }
+    })
+    const shot = agent(message({ ...board, image: true }))
+    await started.pending
+    connected = false
+    await post(route, { ...grant, expected: key.id, scope: null })
+    pending.release()
+    assert((await shot).result.isError)
+    connected = true
+    assert((await agent(message())).result.isError)
+    assert.equal((await state()).connections[projectId].canvasKeys, undefined)
+  },
+)

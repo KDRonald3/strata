@@ -26,6 +26,7 @@ import {
   GearSixIcon,
   GitBranchIcon,
   GraphIcon,
+  KeyIcon,
   KeyboardIcon,
   LinkIcon,
   MagnifyingGlassIcon,
@@ -85,6 +86,7 @@ import { Canvas } from './Canvas'
 import { VersionChanges, useComparisonNavigation, type ComparisonNavigation } from './VersionChanges'
 import { VersionCompare } from './VersionCompare'
 import { ChatPanel } from './ChatPanel'
+import { showCanvasKey } from './CanvasKey'
 import { Composer } from './Chat'
 import { CitationEditor } from './CitationEditor'
 import { ImagePreview } from './Images'
@@ -152,7 +154,15 @@ export function boardMenu(b: Board, p: Project): MenuItems {
   ]
 }
 export function threadMenu(t: Thread): MenuItems {
+  const config = currentConnection()
   return [
+    !t.archived &&
+      !!config.bindings[t.id] && {
+        label: 'Canvas read access',
+        icon: KeyIcon,
+        selected: !!config.canvasKeys?.[t.id],
+        onClick: () => showCanvasKey(t.id),
+      },
     {
       label: 'Rename thread',
       icon: PencilSimpleIcon,

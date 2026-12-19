@@ -108,6 +108,7 @@ import {
 } from '../lib/context'
 import { allowedModes, type T3Target } from '../lib/remote'
 import { threadMenu } from './Shell'
+import { CanvasKeyButton } from './CanvasKey'
 import type {
   Activity,
   CanvasReceipt,
@@ -1882,6 +1883,7 @@ export function AgentActivity() {
                   <CaretRightIcon size={14} />
                 </button>
                 {job && <Button label="Stop agent" icon={StopIcon} onClick={() => stopJob(job.id)} />}
+                {binding && <CanvasKeyButton thread={t} access={config.canvasKeys?.[t.id]} />}
                 {askFrom && (
                   <button
                     className="ask-from-agent"

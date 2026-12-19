@@ -64,6 +64,7 @@ import { SearchDialog } from './Search'
 import { Walkthroughs } from './Walkthroughs'
 import { Discussions, Transcript, AgentPanel, copy } from './Chat'
 import { ParentAgentDialog } from './ParentAgents'
+import { CanvasKeyDialog } from './CanvasKey'
 import { ConnectionDialog, RunAgents } from './Connection'
 import { Inspector, Swatches } from './Inspector'
 import { Flows } from './Flows'
@@ -997,6 +998,8 @@ export function Dialogs({ dialog: d }: { dialog: Dialog }) {
       return <Discussions />
     case 'agents':
       return <AgentPanel />
+    case 'canvasKey':
+      return <CanvasKeyDialog d={d} />
     case 'askParent':
       return <ParentAgentDialog d={d} />
     case 'transcript':
