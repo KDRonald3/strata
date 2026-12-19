@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fafaf9" />
+    <link rel="icon" href="/desktop.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/strata.webmanifest" />
+    <link rel="apple-touch-icon" href="/strata-192.png" />
+    <title>Strata</title>
+  </head>
+  <body>
+    <div id="root">
+      <div class="loading" role="status">
+        <img src="/strata.svg" width="38" height="38" alt="Loading Strata" />
+        <svg class="spin" width="22" height="22" aria-hidden="true">
+          <circle
+            cx="11"
+            cy="11"
+            r="8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-dasharray="40 11"
+          />
+        </svg>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

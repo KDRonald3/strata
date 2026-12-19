@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#2563eb"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">II</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="#232428">
+  <path d="M3 11 19 3a2 2 0 0 1 2 0l16 8a1 1 0 0 1 0 2L21 21a2 2 0 0 1-2 0L3 13a1 1 0 0 1 0-2Z"/>
+  <path d="m3 19 4-2 12 6a2 2 0 0 0 2 0l12-6 4 2a1 1 0 0 1 0 2L21 29a2 2 0 0 1-2 0L3 21a1 1 0 0 1 0-2Z"/>
+  <path d="m3 27 4-2 12 6a2 2 0 0 0 2 0l12-6 4 2a1 1 0 0 1 0 2L21 37a2 2 0 0 1-2 0L3 29a1 1 0 0 1 0-2Z"/>
 </svg>

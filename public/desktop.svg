@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="base" x1="45" y1="7" x2="213" y2="250" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38374b"/><stop offset="1" stop-color="#17161d"/>
+    </linearGradient>
+    <linearGradient id="top" x1="48" y1="56" x2="195" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#d9d1ff"/>
+    </linearGradient>
+    <linearGradient id="middle" x1="40" y1="95" x2="212" y2="169" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d5cbff"/><stop offset="1" stop-color="#9775ff"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="44" y1="120" x2="204" y2="211" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ad8bff"/><stop offset="1" stop-color="#6741e5"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="56" fill="url(#base)" stroke="#5f5c73" stroke-width="2"/>
+  <path d="m46 165 20-10 53 26q9 5 18 0l53-26 20 10q8 4 0 9l-73 37q-9 4-18 0l-73-37q-8-5 0-9Z" fill="url(#bottom)"/>
+  <path d="m46 124 20-10 53 26q9 5 18 0l53-26 20 10q8 4 0 9l-73 37q-9 4-18 0l-73-37q-8-5 0-9Z" fill="url(#middle)"/>
+  <path d="m46 83 73-37q9-4 18 0l73 37q8 4 0 9l-73 37q-9 4-18 0L46 92q-8-5 0-9Z" fill="url(#top)"/>
+</svg>

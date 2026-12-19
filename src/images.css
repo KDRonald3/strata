@@ -1,0 +1,214 @@
+.image-strip {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.image-strip.editable {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 6px 5px 5px;
+  gap: 10px;
+}
+.image-thumb {
+  position: relative;
+  flex: none;
+}
+.image-thumb .image-open {
+  width: 84px;
+  height: 72px;
+  padding: 0;
+  cursor: zoom-in;
+  color: var(--mute);
+  background: #fff;
+  border: 1px solid #20203620;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.image-strip.editable .image-open {
+  width: 64px;
+  height: 54px;
+  background: var(--subtle);
+}
+.image-thumb .image-open:hover {
+  border-color: var(--accent);
+}
+.image-thumb .image-open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.image-thumb .image-remove {
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  padding: 0;
+  color: var(--mute);
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 3px #25243a20;
+  border-radius: 100%;
+}
+.image-thumb .image-remove:hover {
+  color: white;
+  background: #353641;
+  border-color: #353641;
+}
+.image-pending {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+  height: 54px;
+}
+.image-strip:not(.editable):has(+ p, + .citation) {
+  margin-bottom: 7px;
+}
+.image-strip:not(.editable) .image-thumb:only-child .image-open {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+}
+.image-strip:not(.editable) .image-thumb:only-child {
+  max-width: 100%;
+}
+.image-strip:not(.editable) .image-thumb:only-child img {
+  width: auto;
+  height: auto;
+  max-width: min(235px, 100%);
+  max-height: 160px;
+}
+.image-preview {
+  padding: 0;
+  width: min(1080px, 94vw);
+  height: min(850px, 90dvh);
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: white;
+  color: var(--ink);
+  border-radius: 17px;
+  box-shadow: 0 18px 90px -10px #11112236;
+}
+.image-preview[open] {
+  display: flex;
+  flex-direction: column;
+}
+.image-preview::backdrop {
+  background: #18172399;
+}
+.image-preview header,
+.image-preview footer {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px 12px 18px;
+  gap: 4px;
+}
+.image-preview header strong {
+  display: block;
+}
+.image-preview footer {
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.image-preview button,
+.image-preview a {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  border-radius: 9px;
+  font-size: 19px;
+}
+.image-preview button:hover,
+.image-preview a:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.image-viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: auto;
+  background: #f2f2f5;
+  overscroll-behavior: contain;
+}
+.image-viewport img {
+  display: block;
+  flex: none;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  cursor: zoom-in;
+}
+.image-viewport[data-zoom] img {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+@media (pointer: coarse) {
+  .image-strip.editable {
+    gap: 15px;
+    padding: 8px 7px;
+  }
+  .image-thumb .image-remove {
+    width: 26px;
+    height: 26px;
+    right: -7px;
+    top: -7px;
+  }
+}
+.composer-image-error {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #994532;
+  background: #fff5f0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  padding: 6px 8px;
+  margin: 4px 0;
+  border-radius: 9px;
+}
+.composer-image-error svg {
+  flex: none;
+}
+.composer.docked-composer .composer-controls {
+  grid-template-columns: 28px 28px auto minmax(0, 1fr) 34px;
+}
+.composer.docked-composer .attach-images {
+  grid-row: 2;
+  grid-column: 1;
+  width: 28px;
+  height: 30px;
+}
+.composer.docked-composer .add-context {
+  grid-column: 2;
+  width: 28px;
+}
+.composer.docked-composer .mode-picker {
+  grid-column: 3;
+}
+.composer.docked-composer .chat-target {
+  grid-column: 4;
+}
+.composer.docked-composer .send {
+  grid-column: 5;
+}
+@container (max-width: 485px) {
+  main > .composer .attach-images {
+    display: none;
+  }
+}

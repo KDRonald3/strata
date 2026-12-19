@@ -1,0 +1,9 @@
+[Unit]
+Description=Strata local design workspace
+
+[Socket]
+ListenStream=127.0.0.1:4317
+Accept=no
+
+[Install]
+WantedBy=sockets.target

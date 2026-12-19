@@ -1,0 +1,483 @@
+WEBVTT
+
+1
+00:00:00.550 --> 00:00:05.410
+Here’s Orbit OS. From the outside,
+the microkernel is one component.
+
+2
+00:00:05.410 --> 00:00:08.054
+Let’s go inside and see how it works.
+
+3
+00:00:08.954 --> 00:00:11.686
+I right-click and choose Open as project.
+
+4
+00:00:11.686 --> 00:00:14.817
+I’ll use these six parts
+from the Orbit example
+
+5
+00:00:14.817 --> 00:00:17.482
+and keep its diagram of message traffic.
+
+6
+00:00:18.582 --> 00:00:23.196
+Now I’m inside the kernel. A system
+call enters through the trap handler.
+
+7
+00:00:23.196 --> 00:00:27.430
+The kernel checks the caller’s
+rights before it delivers a message.
+
+8
+00:00:28.230 --> 00:00:33.791
+A device interrupt can also send a
+notification. Timer ticks drive the scheduler.
+
+9
+00:00:33.791 --> 00:00:37.293
+And here, two processes can
+share a page of memory.
+
+10
+00:00:38.193 --> 00:00:41.227
+Each of these parts can
+become another project.
+
+11
+00:00:41.227 --> 00:00:44.004
+For example, the scheduler can have its own
+
+12
+00:00:44.004 --> 00:00:46.522
+ready queue, timer, and context switch.
+
+13
+00:00:47.472 --> 00:00:52.630
+Let’s follow a message instead. I
+select IPC and open its linked canvas.
+
+14
+00:00:52.630 --> 00:00:56.641
+The file server sends its
+result to this reply endpoint.
+
+15
+00:00:57.591 --> 00:00:59.996
+I’ll open the endpoint as a project.
+
+16
+00:00:59.996 --> 00:01:03.336
+Notice how the list changes
+as we go down a level.
+
+17
+00:01:04.336 --> 00:01:07.944
+Inside the endpoint, a slot
+holds one waiting caller.
+
+18
+00:01:07.944 --> 00:01:13.323
+A single-use capability lets the server
+deliver the reply and wake that caller.
+
+19
+00:01:14.223 --> 00:01:16.842
+The project menu shows all three levels.
+
+20
+00:01:16.842 --> 00:01:21.164
+Each number tells me which version
+the parent’s working copy uses.
+
+21
+00:01:21.964 --> 00:01:26.115
+Back in the kernel, I’ll save
+this arrangement as Single reply.
+
+22
+00:01:26.115 --> 00:01:29.212
+The summary includes the
+endpoint, version one.
+
+23
+00:01:30.212 --> 00:01:34.539
+Now the kernel has a second version.
+Orbit still uses the first.
+
+24
+00:01:34.539 --> 00:01:38.933
+I’ll choose Use version two in
+Orbit OS to update just that link.
+
+25
+00:01:39.733 --> 00:01:41.176
+There’s the new badge.
+
+26
+00:01:41.176 --> 00:01:45.765
+I’ll save the entire operating system
+as version four, Blocking calls.
+
+27
+00:01:46.765 --> 00:01:49.293
+Next I’ll rename the shell to Terminal.
+
+28
+00:01:49.293 --> 00:01:52.275
+That’s a change to the
+operating system alone.
+
+29
+00:01:53.175 --> 00:01:58.275
+When I save version five, notice that
+Microkernel is still on version two.
+
+30
+00:01:58.275 --> 00:02:01.790
+Two different OS designs
+can share the same kernel.
+
+31
+00:02:02.790 --> 00:02:05.011
+I’ll jump back to the reply endpoint.
+
+32
+00:02:05.011 --> 00:02:08.193
+What would it take to keep
+several replies in flight?
+
+33
+00:02:09.093 --> 00:02:11.732
+I’ll change the single slot into a queue.
+
+34
+00:02:11.732 --> 00:02:16.301
+Each reply needs an identifier so it
+can find the right waiting caller.
+
+35
+00:02:17.401 --> 00:02:19.912
+I save Queued replies as version two.
+
+36
+00:02:19.912 --> 00:02:23.168
+That change stops here
+until I decide to use it.
+
+37
+00:02:24.168 --> 00:02:28.181
+I’ll use it in the kernel. Its
+badge changes to version two.
+
+38
+00:02:28.181 --> 00:02:31.524
+The part still appears here
+as one reply endpoint.
+
+39
+00:02:32.324 --> 00:02:36.142
+I’ll save the kernel as version
+three, Asynchronous IPC.
+
+40
+00:02:36.142 --> 00:02:39.756
+Then I’ll go back to Orbit
+without updating the link.
+
+41
+00:02:40.806 --> 00:02:45.014
+The OS still uses kernel version
+two. Under Workspace actions,
+
+42
+00:02:45.014 --> 00:02:48.748
+Subprojects shows me there’s
+a newer version available.
+
+43
+00:02:49.748 --> 00:02:54.207
+I’ll open the version picker. I can
+choose a different project here,
+
+44
+00:02:54.207 --> 00:02:57.946
+or switch this one from Single
+reply to Asynchronous IPC.
+
+45
+00:02:58.996 --> 00:03:04.004
+Now I’ll save this combination as
+OS version six, Nonblocking calls.
+
+46
+00:03:05.254 --> 00:03:09.971
+A week later, how would I find the
+designs that used the old kernel?
+
+47
+00:03:09.971 --> 00:03:13.718
+I’ll search for Microkernel
+v2 and filter by Versions.
+
+48
+00:03:14.618 --> 00:03:19.092
+There they are, versions five and
+four. I’ll open Terminal refresh.
+
+49
+00:03:19.792 --> 00:03:22.706
+The only change from
+version four was the shell.
+
+50
+00:03:22.706 --> 00:03:27.502
+I can follow the little version badge to
+see exactly which kernel went with it.
+
+51
+00:03:28.502 --> 00:03:32.857
+Inside this saved kernel, I can
+open the original reply endpoint.
+
+52
+00:03:32.857 --> 00:03:37.144
+There’s the single slot. My newer
+design with the queue is safe.
+
+53
+00:03:38.294 --> 00:03:41.738
+The breadcrumb takes me
+straight back to the old OS.
+
+54
+00:03:41.738 --> 00:03:44.784
+If I select version six
+and expand the change,
+
+55
+00:03:44.784 --> 00:03:47.367
+I can see both kernel versions by name.
+
+56
+00:03:48.517 --> 00:03:51.872
+Suppose I’m designing a
+second OS for a laptop.
+
+57
+00:03:51.872 --> 00:03:55.798
+I’ll start a new project with
+the same example diagram.
+
+58
+00:03:56.948 --> 00:04:01.380
+This time I right-click the kernel
+and choose Link existing project.
+
+59
+00:04:01.380 --> 00:04:04.900
+I’ll deliberately pick the
+older, single-reply design.
+
+60
+00:04:06.000 --> 00:04:11.175
+Look for Shared in the project menu.
+Laptop OS uses kernel version two.
+
+61
+00:04:11.175 --> 00:04:15.402
+Orbit uses version three.
+There’s just one kernel project.
+
+62
+00:04:16.302 --> 00:04:19.138
+Open project takes me into its working copy.
+
+63
+00:04:19.138 --> 00:04:21.909
+Clicking the project name in the breadcrumb
+
+64
+00:04:21.909 --> 00:04:24.809
+shows both parents and
+the versions they use.
+
+65
+00:04:25.609 --> 00:04:28.687
+I can also expand the
+saved designs that depend
+
+66
+00:04:28.687 --> 00:04:31.503
+on this kernel, or jump back to the laptop.
+
+67
+00:04:32.403 --> 00:04:37.480
+To detach this component, I choose
+Change project or version, then Unlink.
+
+68
+00:04:37.480 --> 00:04:41.459
+The kernel itself stays in
+place. Undo puts the link back.
+
+69
+00:04:42.359 --> 00:04:47.578
+Under Export, Project backup includes
+both subprojects, their histories and
+
+70
+00:04:47.578 --> 00:04:52.936
+conversations. Import makes independent
+copies, with agent access turned off.
+
+71
+00:04:54.086 --> 00:04:57.063
+Here’s the same idea
+with a design of my own.
+
+72
+00:04:57.063 --> 00:05:00.899
+I’ll create a blank project
+called Car, and add an engine.
+
+73
+00:05:02.049 --> 00:05:04.323
+The engine is one part of the car.
+
+74
+00:05:04.323 --> 00:05:08.402
+When I open it as a project, I
+can describe what’s inside it.
+
+75
+00:05:09.252 --> 00:05:13.992
+I’ll type piston, connecting rod, and
+crankshaft, with arrows between them.
+
+76
+00:05:13.992 --> 00:05:16.267
+Strata draws the connections for me.
+
+77
+00:05:17.317 --> 00:05:20.909
+These are three individual
+parts I can move and edit.
+
+78
+00:05:20.909 --> 00:05:25.248
+Let’s open the piston itself and
+leave its internal parts blank.
+
+79
+00:05:26.248 --> 00:05:30.912
+I can add the first part myself,
+or choose Sketch internal design.
+
+80
+00:05:30.912 --> 00:05:35.929
+That prepares an editable request for
+T3. Nothing runs until I send it.
+
+81
+00:05:37.079 --> 00:05:39.065
+I’ll go straight back to the car.
+
+82
+00:05:39.065 --> 00:05:43.580
+The engine still looks the same from
+here, with its saved version attached.
+
+83
+00:05:44.730 --> 00:05:49.981
+Back in Orbit, I want device interrupts
+to reach one specific part of the kernel.
+
+84
+00:05:49.981 --> 00:05:53.611
+I’ll open Flows and find the
+connection for the devices.
+
+85
+00:05:54.711 --> 00:05:57.902
+The original arrow points
+outward. I’ll reverse it,
+
+86
+00:05:57.902 --> 00:06:02.408
+so the devices are now the source and
+the kernel receives the interrupt.
+
+87
+00:06:03.558 --> 00:06:07.588
+Here I can choose a part inside
+version two of the microkernel.
+
+88
+00:06:07.588 --> 00:06:11.042
+I’ll pick Interrupts and I
+O, and save the connection.
+
+89
+00:06:12.192 --> 00:06:15.092
+The line now names the
+part inside the kernel.
+
+90
+00:06:15.092 --> 00:06:18.812
+I can search for that part under
+Flows and follow the link.
+
+91
+00:06:19.912 --> 00:06:24.282
+Strata takes me straight to the
+selected handler in the exact version
+
+92
+00:06:24.282 --> 00:06:28.589
+used by Orbit. The breadcrumb takes
+me back to the operating system.
+
+93
+00:06:29.789 --> 00:06:34.630
+Here’s a separate example with a
+simulated agent. I’ll turn on Full canvas
+
+94
+00:06:34.630 --> 00:06:39.863
+access for this chat. The computer’s file
+and command permissions stay the same.
+
+95
+00:06:40.813 --> 00:06:45.217
+I’ll ask it to split out the
+microkernel, reuse it on two canvases,
+
+96
+00:06:45.217 --> 00:06:49.096
+draw a recovery path for drivers,
+and save a named version.
+
+97
+00:06:50.096 --> 00:06:54.759
+The changes are already saved. I can
+expand the list to inspect them,
+
+98
+00:06:54.759 --> 00:06:58.071
+open the new canvas, or
+undo the working changes.
+
+99
+00:06:59.071 --> 00:07:03.880
+Full canvas access stays on for this
+conversation until I switch it off.
+
+100
+00:07:03.880 --> 00:07:07.152
+The next design change
+will come back for review.
+

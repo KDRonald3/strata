@@ -1,0 +1,341 @@
+/* The viewport is reserved for the two drawings. All comparison controls
+   stay outside their clipping rectangles, including at phone widths. */
+.canvas.version-compare {
+  --inset: 19px;
+  background: #f5f5f8;
+  padding: 76px var(--inset) 11px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  color: var(--ink);
+}
+.quiet .canvas.version-compare {
+  padding-top: 12px;
+}
+.compare-defs {
+  position: absolute;
+  pointer-events: none;
+}
+.compare-tools,
+.compare-modes,
+.compare-caption,
+.compare-footer,
+.compare-zoom,
+.compare-nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.compare-tools,
+.compare-footer {
+  color: #525462;
+  font-size: 12.5px;
+  font-weight: 520;
+}
+.compare-tools button {
+  height: 31px;
+  padding-inline: 10px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.compare-tools .ib {
+  width: 32px;
+  padding-inline: 0;
+  color: inherit;
+}
+.compare-tools .ib svg {
+  width: 16px;
+  height: 16px;
+}
+.compare-tools .bar,
+.compare-zoom .bar {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: #dadbe1;
+}
+.compare-modes {
+  background: #e8e8ee;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 0;
+  flex-shrink: 0;
+}
+.compare-modes button {
+  min-width: 59px;
+  height: 28px;
+  border-radius: 6px;
+}
+.compare-tools button:hover,
+.compare-footer button:not(:disabled):hover,
+.compare-caption .ib:hover {
+  background: #e9e9ef;
+  color: var(--ink);
+}
+.compare-modes button:not([aria-pressed='true']):hover {
+  background: #f2f2f6;
+}
+.compare-modes button[aria-pressed='true'] {
+  background: white;
+  color: #292837;
+  font-weight: 610;
+  box-shadow:
+    0 1px 3px #1517341c,
+    0 0 1px #15173414;
+}
+.compare-tools .compare-highlight[aria-pressed='true'] {
+  color: var(--dark-accent);
+  background: #e8e3fb;
+}
+.compare-views {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 12px;
+}
+.compare-views.stacked {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.compare-pane {
+  border: 1px solid #dbdde5;
+  background: #fff;
+  border-radius: 13px;
+  box-shadow: 0 1px 3px #14132707;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  overflow: clip;
+  container: comparison / inline-size;
+}
+.compare-caption {
+  height: 43px;
+  padding: 0 8px 0 15px;
+  gap: 9px;
+  border-bottom: 1px solid #ebebf0;
+  font-size: 13px;
+}
+.compare-side {
+  font-size: 12px;
+  color: #646675;
+  font-weight: 510;
+}
+.compare-number {
+  flex-shrink: 0;
+  color: #555965;
+  background: #eef0f4;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 610;
+  border-radius: 5px;
+}
+[data-compare-pane='after'] .compare-number {
+  color: var(--dark-accent);
+  background: var(--tint);
+}
+.compare-caption strong {
+  font-weight: 580;
+}
+.compare-caption .ib {
+  margin-left: auto;
+  color: var(--mute);
+  width: 28px;
+  height: 28px;
+}
+.compare-caption .ib svg,
+.compare-zoom .ib svg {
+  width: 16px;
+  height: 16px;
+}
+.compare-subject {
+  max-width: 42%;
+  font-size: 12px;
+  color: var(--dark-accent);
+  margin-left: auto;
+}
+.compare-subject + .ib {
+  margin-left: 0;
+}
+.compare-diagram {
+  position: relative;
+  min-height: 0;
+  overflow: clip;
+  background-color: #fcfcfd;
+  background-image: radial-gradient(circle, #e0e1e8 0.8px, transparent 1px);
+  background-position: center;
+  background-size: 21px 21px;
+}
+.compare-empty {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.compare-stage {
+  cursor: grab;
+}
+.compare-stage:focus-visible {
+  box-shadow: inset 0 0 0 2px #8b7bce;
+}
+.compare-stage .scene-node {
+  cursor: pointer;
+}
+.compare-stage .scene-node .outline {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.4px;
+}
+.compare-stage .scene-node:hover > .outline,
+.compare-stage .scene-node:has(.tile-hit:focus-visible) > .outline {
+  stroke: #9586d5;
+}
+.compare-stage .scene-node[data-change='edited'] .outline {
+  stroke: #8b6cdd;
+}
+.compare-stage .scene-node:has(.tile-hit[aria-pressed='true']) > .outline {
+  stroke: var(--accent);
+  stroke-width: 2.25px;
+}
+.compare-stage .scene-edge:hover > path:last-of-type {
+  stroke: var(--accent);
+}
+.compare-stage .scene-edge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.compare-footer {
+  gap: 8px;
+}
+.compare-nav,
+.compare-zoom {
+  flex-shrink: 0;
+}
+.compare-zoom {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.compare-zoom span[title] {
+  min-width: 40px;
+  text-align: center;
+}
+.compare-footer .ib {
+  width: 31px;
+  height: 32px;
+  color: inherit;
+}
+.version-compare button:disabled {
+  opacity: 0.42;
+}
+.compare-status {
+  color: #414351;
+  flex-shrink: 1;
+  min-width: 0;
+  text-align: left;
+  padding-inline: 7px;
+  height: 32px;
+  gap: 6px;
+}
+.compare-position {
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  margin-right: 12px;
+}
+.compare-action {
+  color: var(--mute);
+  margin-right: 6px;
+}
+.compare-action.added {
+  color: #166b53;
+}
+.compare-action.removed {
+  color: #a03a49;
+}
+.compare-action.edited {
+  color: var(--dark-accent);
+}
+@container comparison (max-width: 380px) {
+  .compare-caption {
+    gap: 6px;
+    padding-left: 9px;
+    font-size: 12px;
+  }
+  .compare-subject {
+    display: none;
+  }
+}
+@container (max-width: 729px) {
+  .canvas.version-compare {
+    --inset: 11px;
+    padding-top: 65px;
+    gap: 8px;
+  }
+  .compare-views {
+    gap: 8px;
+  }
+  .compare-tools button {
+    padding-inline: 8px;
+  }
+  .compare-modes button {
+    min-width: 52px;
+  }
+}
+@container (max-width: 557px) {
+  .compare-tools .compare-highlight span,
+  .compare-tools .compare-exit span {
+    display: none;
+  }
+}
+@container (max-width: 500px) {
+  .compare-zoom span,
+  .compare-position {
+    display: none;
+  }
+  .compare-tools .compare-exit,
+  .compare-tools .compare-highlight {
+    width: 33px;
+  }
+  .compare-footer,
+  .compare-zoom,
+  .compare-nav {
+    gap: 1px;
+  }
+  .compare-status {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .compare-status svg {
+    display: none;
+  }
+}
+@container (max-width: 347px) {
+  .canvas.version-compare {
+    --inset: 7px;
+  }
+  .compare-tools .bar,
+  .compare-action {
+    display: none;
+  }
+  .compare-footer .ib {
+    width: 28px;
+  }
+}
+@media (max-height: 560px) {
+  .canvas.version-compare {
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+  .compare-caption {
+    height: 33px;
+  }
+  .compare-views {
+    gap: 6px;
+  }
+}

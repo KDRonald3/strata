@@ -1,0 +1,27 @@
+.agent-modal .task-editor {
+  min-width: 0;
+}
+
+.agent-modal .task-editor > .image-strip,
+.agent-modal .task-editor > .alert {
+  margin-top: 8px;
+}
+
+.task-editor .task-image-error {
+  align-items: center;
+  padding: 6px 6px 6px 11px;
+}
+
+.task-editor .task-image-error .ib {
+  color: inherit;
+}
+
+@media (max-width: 399px) {
+  .agent-modal .task-editor > .inline strong {
+    flex: none;
+  }
+  .agent-modal .task-editor > .inline .menu-trigger {
+    white-space: normal;
+    flex-shrink: 1;
+  }
+}

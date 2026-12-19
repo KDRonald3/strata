@@ -1,0 +1,15 @@
+.canvas[data-image-drop]::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  pointer-events: none;
+}
+
+@container (max-width: 399px) {
+  .canvas .dock:has(.dock-image) .ib {
+    width: clamp(24px, calc((100cqw - 54px) / 10), 34px);
+  }
+}

@@ -1,0 +1,500 @@
+WEBVTT
+
+1
+00:00:00.460 --> 00:00:03.769
+A disk driver crashes. Can
+we restart just that driver
+
+2
+00:00:03.769 --> 00:00:06.833
+and keep the rest of the
+operating system running?
+
+3
+00:00:07.313 --> 00:00:10.817
+Here’s how I’d work through
+that question in Strata.
+
+4
+00:00:10.817 --> 00:00:13.378
+This is Orbit OS, the example project.
+
+5
+00:00:13.778 --> 00:00:15.557
+I’ll switch to Canvas mode.
+
+6
+00:00:15.557 --> 00:00:19.905
+Now I can open conversations directly
+on the system they describe.
+
+7
+00:00:20.205 --> 00:00:23.201
+I’ll start with the
+microkernel. When I click Why,
+
+8
+00:00:23.201 --> 00:00:26.975
+the component opens up, and the
+rest of the diagram makes room.
+
+9
+00:00:27.425 --> 00:00:29.163
+Here are the original words.
+
+10
+00:00:29.163 --> 00:00:33.073
+We wanted independent parts, so
+we could replace one at a time.
+
+11
+00:00:33.573 --> 00:00:36.710
+One step forward gives me
+the proposed solution.
+
+12
+00:00:36.710 --> 00:00:39.585
+Give each service a stable message contract.
+
+13
+00:00:40.135 --> 00:00:44.035
+The full discussion shows both
+sides of that exchange together.
+
+14
+00:00:44.515 --> 00:00:48.294
+I can also select a passage
+here and keep it as a decision.
+
+15
+00:00:48.294 --> 00:00:51.561
+For now, I’ll leave the
+original decision in place.
+
+16
+00:00:52.711 --> 00:00:55.520
+Back on the diagram, the
+history button collects
+
+17
+00:00:55.520 --> 00:00:58.328
+earlier designs and
+discussions about this part.
+
+18
+00:00:58.978 --> 00:01:02.421
+In version two, the services
+still shared a kernel.
+
+19
+00:01:02.421 --> 00:01:05.256
+Today, only a small core stays privileged.
+
+20
+00:01:07.056 --> 00:01:09.836
+Suppose I’ve forgotten
+where we said all that.
+
+21
+00:01:09.836 --> 00:01:12.374
+I’ll search for the rough idea I remember.
+
+22
+00:01:12.874 --> 00:01:15.156
+Granular kernel architecture.
+
+23
+00:01:16.036 --> 00:01:19.526
+The first result is the
+sentence about swapping parts.
+
+24
+00:01:19.526 --> 00:01:23.274
+It never uses the word granular.
+This search runs locally.
+
+25
+00:01:23.794 --> 00:01:26.701
+Opening it brings me back
+to the exact passage.
+
+26
+00:01:26.701 --> 00:01:30.350
+From here I can visit the diagram
+as it looked at the time.
+
+27
+00:01:31.050 --> 00:01:35.632
+There’s the old kernel. I can look
+around without changing my working copy.
+
+28
+00:01:36.912 --> 00:01:40.957
+Back in the current design, I’ll
+make the hardware more specific.
+
+29
+00:01:40.957 --> 00:01:45.002
+I’ll select the devices, open Edit,
+and change their description.
+
+30
+00:01:46.302 --> 00:01:50.138
+Now we can see exactly which
+devices we’re designing for.
+
+31
+00:01:50.688 --> 00:01:54.951
+I want to keep a rule on this
+component. I’ll choose Record decision.
+
+32
+00:01:55.671 --> 00:02:00.776
+After a crash, revoke the old driver’s
+endpoint before starting its replacement.
+
+33
+00:02:02.226 --> 00:02:06.103
+That saves my reasoning right
+here. No agent needs to run.
+
+34
+00:02:06.923 --> 00:02:10.598
+When I close it, the decision
+stays attached to the devices.
+
+35
+00:02:11.458 --> 00:02:15.709
+Now let’s review a proposal
+already in the example project.
+
+36
+00:02:15.709 --> 00:02:18.664
+It moves drivers into isolated processes.
+
+37
+00:02:19.164 --> 00:02:23.926
+I can inspect each edit. Here,
+System services becomes Driver host.
+
+38
+00:02:24.926 --> 00:02:28.921
+I’ll pull back to the whole canvas
+and switch between the two designs.
+
+39
+00:02:29.611 --> 00:02:32.660
+Before, this route looks
+like any other system call.
+
+40
+00:02:33.220 --> 00:02:36.269
+Now it’s labeled Driver IPC, and the kernel
+
+41
+00:02:36.269 --> 00:02:39.743
+delivers interrupts to
+isolated driver processes.
+
+42
+00:02:40.493 --> 00:02:42.887
+I’ll apply all three changes together.
+
+43
+00:02:42.887 --> 00:02:46.920
+I can undo them in one step, and
+bring them back just as easily.
+
+44
+00:02:48.250 --> 00:02:50.316
+This is a design I want to keep.
+
+45
+00:02:50.316 --> 00:02:55.350
+I’ll save version four as Restartable
+drivers and note why we made the change.
+
+46
+00:02:58.600 --> 00:03:02.204
+In version history, I can
+compare it with version three.
+
+47
+00:03:02.204 --> 00:03:05.679
+The list includes my own edit
+as well as the proposal.
+
+48
+00:03:07.159 --> 00:03:10.336
+Clicking a change takes me
+to that part of the drawing.
+
+49
+00:03:11.736 --> 00:03:16.599
+There’s one more question. What happens
+to shared memory when a driver restarts?
+
+50
+00:03:16.599 --> 00:03:20.307
+The memory manager links to a
+separate, more detailed canvas.
+
+51
+00:03:21.127 --> 00:03:25.276
+Here, one process writes to the shared
+buffer, and the other reads it.
+
+52
+00:03:26.726 --> 00:03:30.836
+I’ll use two agents to investigate.
+The T3 Code connection,
+
+53
+00:03:30.836 --> 00:03:34.945
+computers, and agent results
+in this section are simulated.
+
+54
+00:03:35.545 --> 00:03:39.849
+I’ll choose the project and
+supervised access on the demo laptop.
+
+55
+00:03:41.329 --> 00:03:46.487
+Then I’ll select the driver host and memory
+manager together, and start two tasks.
+
+56
+00:03:47.887 --> 00:03:51.286
+For the driver, I want a crash
+test and a written result.
+
+57
+00:03:52.736 --> 00:03:56.881
+For memory, I want a proposed
+design change that I can review.
+
+58
+00:03:57.841 --> 00:04:02.402
+I’ll send that task to the demo workstation
+and give it a separate Git worktree.
+
+59
+00:04:05.402 --> 00:04:08.838
+Each task has its own thread.
+Both can work at once.
+
+60
+00:04:08.838 --> 00:04:12.009
+If one goes off track, I
+can stop just that run.
+
+61
+00:04:14.809 --> 00:04:16.809
+Here’s the simulated crash test.
+
+62
+00:04:16.809 --> 00:04:21.247
+I can expand the command and inspect
+what happened to the old endpoint.
+
+63
+00:04:22.747 --> 00:04:25.893
+I’ll follow up in this same
+thread. With Delegate,
+
+64
+00:04:25.893 --> 00:04:29.856
+I can ask the agent to have a
+subagent repeat the restart test.
+
+65
+00:04:30.656 --> 00:04:34.337
+The assignment runs on the same
+computer as the first test.
+
+66
+00:04:34.337 --> 00:04:37.457
+I can carry on working or
+watch its progress here.
+
+67
+00:04:38.177 --> 00:04:42.396
+Now I have two activity entries,
+one for the simulated subagent
+
+68
+00:04:42.396 --> 00:04:46.078
+and one for the command it
+ran. I can inspect each one.
+
+69
+00:04:47.258 --> 00:04:51.008
+The other agent recommends
+keeping page tables private.
+
+70
+00:04:51.008 --> 00:04:54.145
+Its proposal is waiting
+on the memory manager.
+
+71
+00:04:55.565 --> 00:04:58.891
+I can compare that change and
+leave it pending while I think.
+
+72
+00:05:01.691 --> 00:05:05.774
+I’m back on version four. The
+diagram still holds the decision,
+
+73
+00:05:05.774 --> 00:05:10.764
+the test result, and the open proposal.
+That’s where I can pick up next time.
+
+74
+00:05:12.360 --> 00:05:15.935
+I can try two alternatives
+without connecting an agent.
+
+75
+00:05:15.935 --> 00:05:18.861
+I’ll create a separate
+project and choose the
+
+76
+00:05:18.861 --> 00:05:21.656
+Orbit OS example with two driver proposals.
+
+77
+00:05:22.586 --> 00:05:26.368
+What if I like both answers? I’ll
+open the suggestion to share
+
+78
+00:05:26.368 --> 00:05:30.027
+one driver service, then compare
+it with the other proposal.
+
+79
+00:05:30.877 --> 00:05:34.530
+In the first design, each
+driver gets its own process.
+
+80
+00:05:34.530 --> 00:05:37.981
+If one driver crashes, I
+can restart just that one.
+
+81
+00:05:38.831 --> 00:05:41.866
+In the second, related
+drivers share a process.
+
+82
+00:05:41.866 --> 00:05:46.386
+That saves context switches, but now
+a crash restarts the whole group.
+
+83
+00:05:47.136 --> 00:05:49.821
+I’ll switch between them
+on the full diagram.
+
+84
+00:05:49.821 --> 00:05:54.415
+Watch the driver at the top right, and
+the route it uses to reach the kernel.
+
+85
+00:05:55.365 --> 00:05:58.236
+I’ll keep the shared design as version four.
+
+86
+00:05:58.236 --> 00:06:01.889
+Saving a proposal this way
+leaves my working copy alone.
+
+87
+00:06:02.939 --> 00:06:06.562
+Now I can keep the isolated
+design as version five.
+
+88
+00:06:06.562 --> 00:06:09.900
+Both ideas branch from
+the same starting point.
+
+89
+00:06:10.750 --> 00:06:15.779
+Back on the canvas, I’m still on version
+three. Neither proposal has been applied.
+
+90
+00:06:16.729 --> 00:06:19.852
+In version history, I’ll
+compare five with four.
+
+91
+00:06:19.852 --> 00:06:23.040
+I can see exactly where
+the two designs disagree.
+
+92
+00:06:23.990 --> 00:06:28.632
+Here’s the change in responsibility,
+down to the words I’d use in a spec.
+
+93
+00:06:28.632 --> 00:06:31.811
+One process for the group,
+or one for each driver.
+
+94
+00:06:32.811 --> 00:06:36.207
+I want a second opinion.
+Ask about changes opens a
+
+95
+00:06:36.207 --> 00:06:39.739
+fresh question with versions
+four and five attached.
+
+96
+00:06:40.569 --> 00:06:44.674
+I’ll make it specific. If a storage
+driver crashes during a write,
+
+97
+00:06:44.674 --> 00:06:47.722
+which design lets the other
+devices keep running?
+
+98
+00:06:48.672 --> 00:06:51.361
+The same question is waiting in the sidebar.
+
+99
+00:06:51.361 --> 00:06:54.601
+I can review the notes and
+decide whether to send it.
+
+100
+00:06:54.601 --> 00:06:56.496
+I’ll leave this one as a draft.
+
+101
+00:06:57.546 --> 00:07:01.712
+Back on the canvas, the version
+tag opens the same comparison.
+
+102
+00:07:02.762 --> 00:07:05.411
+And if I need the reasoning,
+the saved version
+
+103
+00:07:05.411 --> 00:07:08.175
+takes me straight back to
+the original proposal.

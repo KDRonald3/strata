@@ -1,0 +1,362 @@
+.steer-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--dark-accent);
+  margin-bottom: 4px;
+  font-weight: 550;
+}
+.focus-content .live-steer {
+  margin: 7px 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  border-radius: 9px;
+  background: #f6f6f9;
+}
+.agent-item .agent-queue {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--dark-accent);
+  font-weight: 530;
+}
+.agent-item .agent-queue[data-paused] {
+  color: #8c531b;
+}
+
+/* The input keeps its full width, including when a citation is being edited.
+   Let the space left after the mode and attachment controls decide which
+   shortcut hints fit, independently of the page or the chat panel width. */
+.composer[data-working] .composer-controls,
+.composer[data-working].float .composer-controls:has(.inline-instruction) {
+  display: grid;
+  container: run-controls / inline-size;
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto 34px;
+  gap: 5px 3px;
+  align-items: center;
+}
+.composer[data-working] .composer-controls [data-instruction] {
+  grid-area: 1 / 1 / 2 / -1;
+  width: 100%;
+  padding: 4px;
+}
+.composer[data-working] .inline-instruction .citation {
+  max-width: calc(100% - 1px);
+}
+.composer[data-working] .composer-controls .bar {
+  display: none;
+}
+.composer[data-working] .composer-controls .attach-images,
+.composer[data-working] .composer-controls .add-context {
+  display: inline-flex;
+  grid-area: 2 / 1;
+  width: 27px;
+  height: 31px;
+}
+.composer[data-working] .composer-controls .ib.add-context {
+  grid-column: 2;
+}
+.composer[data-working] .composer-controls .mode-picker {
+  grid-area: 2 / 3;
+  gap: 4px;
+  padding-inline: 4px;
+}
+.composer[data-working] .composer-controls .chat-target {
+  grid-area: 2 / 4;
+}
+.composer[data-working] .composer-controls .ib.send {
+  grid-area: 2 / 6;
+  width: 32px;
+  height: 32px;
+  margin-left: 3px;
+  color: var(--ink);
+  background: #f3f3f6;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.composer[data-working] .composer-controls .send:hover:not(:disabled) {
+  color: #a23f35;
+  border-color: #f4d4d1;
+  background: #fff0ee;
+}
+.composer[data-working] .composer-controls .send:disabled {
+  color: #898991;
+}
+
+.follow-up-actions {
+  display: flex;
+  grid-area: 2 / 5;
+  align-items: center;
+  gap: 5px;
+}
+.follow-up-actions button {
+  height: 32px;
+  padding-inline: 9px;
+  border: 1px solid #dbdce5;
+  border-radius: 9px;
+  color: #373944;
+  font-size: 12.5px;
+  font-weight: 550;
+  gap: 5px;
+  white-space: nowrap;
+}
+.follow-up-actions .steer-now:hover:not(:disabled) {
+  color: var(--dark-accent);
+  background: #f8f7ff;
+  border-color: #cec5ee;
+}
+.follow-up-actions .queue-next {
+  color: white;
+  border-color: transparent;
+  background: var(--dark-accent);
+}
+.follow-up-actions .queue-next:hover:not(:disabled) {
+  background: #49399b;
+}
+.follow-up-actions button:disabled {
+  color: #757783;
+  border-color: var(--line);
+}
+.follow-up-actions .queue-next:disabled {
+  border-color: transparent;
+  background: #f0f0f4;
+}
+.follow-up-actions kbd {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  padding-left: 3px;
+  gap: 2px;
+  opacity: 0.84;
+}
+.follow-up-actions kbd[data-modifier]::before {
+  content: attr(data-modifier);
+}
+.composer .follow-up-note {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #616273;
+  margin: 1px 4px 5px;
+}
+@container run-controls (width < 525px) {
+  .composer[data-working] .composer-controls .chat-target {
+    display: none;
+  }
+}
+@container run-controls (width < 438px) {
+  .follow-up-actions kbd {
+    display: none;
+  }
+}
+@container run-controls (width < 367px) {
+  .follow-up-actions button {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 7px;
+  }
+}
+.composer[data-working] .composer-controls .mode-picker span {
+  display: inline;
+}
+@container run-controls (width < 345px) {
+  .follow-up-actions button > svg:not(.spin) {
+    display: none;
+  }
+  .follow-up-actions button[aria-busy='true'] {
+    position: relative;
+    color: transparent;
+  }
+  .follow-up-actions button .spin {
+    position: absolute;
+    color: var(--dark-accent);
+  }
+}
+@container run-controls (width < 311px) {
+  .composer[data-working] .composer-controls .mode-picker span,
+  .composer[data-working].float .composer-controls:has(.inline-instruction) .mode-picker span {
+    display: none;
+  }
+}
+@container run-controls (width < 278px) {
+  .composer[data-working] .composer-controls .attach-images {
+    display: none;
+  }
+}
+
+.composer-context {
+  display: contents;
+}
+.queued-messages {
+  margin: -4px 1px 6px;
+  padding: 1px 3px 5px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-height: min(168px, 21dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.queued-messages:has(.queued-detail) {
+  max-height: min(260px, 32dvh);
+}
+.queue-group + .queue-group {
+  margin-top: 4px;
+}
+.queued-messages ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.queue-heading {
+  padding: 5px;
+  gap: 5px;
+  color: var(--dark-accent);
+  font-weight: 565;
+  font-size: 12px;
+}
+.paused .queue-heading {
+  color: #8c531b;
+}
+.queue-reason {
+  margin: 0 5px 4px;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.paused .queued-detail .queue-reason {
+  color: #8c531b;
+  margin: 0 0 6px;
+}
+.queue-heading:hover,
+.queued-row:hover,
+.queued-row:focus-within {
+  background: var(--subtle);
+}
+.queue-heading[aria-expanded='false'] > svg:last-child {
+  transform: rotate(-90deg);
+}
+.queued-row {
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+}
+.queued-row .ib {
+  width: 28px;
+  height: 28px;
+}
+.queued-row .ib svg {
+  width: 15px;
+  height: 15px;
+}
+.queued-preview {
+  flex: 1;
+  min-width: 0;
+  padding: 5px;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.queued-position {
+  color: var(--mute);
+  min-width: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.queued-preview > svg {
+  color: var(--mute);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.queued-preview[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.queued-detail {
+  padding: 4px 12px 8px 26px;
+  overflow-wrap: anywhere;
+}
+.queued-detail p {
+  margin-top: 5px;
+  white-space: pre-wrap;
+}
+.queued-detail small {
+  display: block;
+  color: var(--mute);
+  line-height: 1.4;
+  margin-bottom: 5px;
+}
+.queued-messages button:focus-visible {
+  outline-offset: -1px;
+}
+@media (pointer: coarse) {
+  .queued-row .ib {
+    width: 35px;
+    height: 35px;
+  }
+  .queued-preview {
+    min-height: 35px;
+  }
+  .follow-up-actions kbd {
+    display: none;
+  }
+}
+
+/* On short screens keep the editor and its actions visible. The queue and
+   attachments can scroll together without pushing the buttons off screen. */
+@media (max-height: 920px) {
+  .composer:is([data-working], :has(.queued-messages)) {
+    display: flex;
+    flex-direction: column;
+    max-height: max(232px, calc(100dvh - 264px));
+  }
+  .composer:is([data-working], :has(.queued-messages)) > :not(.composer-context) {
+    flex: none;
+  }
+  .composer:is([data-working], :has(.queued-messages)) > .composer-context {
+    display: block;
+    min-height: 0;
+    max-height: min(310px, 36dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .composer-context .queued-messages {
+    margin-top: 0;
+    max-height: none;
+    overflow: visible;
+  }
+  .composer:is([data-working], :has(.queued-messages)) .composer-controls [data-instruction] {
+    max-height: clamp(54px, 100dvh - 528px, 140px);
+  }
+}
+@media (max-height: 620px) {
+  .composer[data-working] .image-strip.editable .image-open {
+    width: 44px;
+    height: 38px;
+  }
+}
+@media (max-height: 500px) {
+  .composer:is([data-working], :has(.queued-messages)) {
+    padding-block: 5px;
+  }
+  .composer:is([data-working], :has(.queued-messages)) .composer-controls [data-instruction] {
+    min-height: 32px;
+  }
+  .composer.docked-composer:is([data-working], :has(.queued-messages)) {
+    max-height: max(194px, calc(100dvh - 180px));
+  }
+  @container (min-width: 550px) {
+    main:has(.focus-card) > .composer.float:is([data-working], :has(.queued-messages)) {
+      width: min(592px, calc(50% - 14px));
+      max-height: calc(100dvh - 86px);
+      transform: none;
+      left: auto;
+      right: 10px;
+      bottom: 12px;
+    }
+    main:has(> .composer:is([data-working], :has(.queued-messages))):has(.focus-card) .computer-switch {
+      display: none;
+    }
+    main:has(> .composer.float:is([data-working], :has(.queued-messages))) .canvas .focus-card {
+      max-height: none;
+    }
+  }
+}

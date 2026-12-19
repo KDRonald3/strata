@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+.env*
+!.env.example
+playwright-report/
+test-results/
+.strata/
+.local/
+
+# Personal workspace data, backups and connection settings
+workspace.sqlite*
+*.strata.json
+t3-session.json
+tailscale.json

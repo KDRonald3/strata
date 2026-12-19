@@ -1,0 +1,194 @@
+.composer .canvas-access {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 3px -3px;
+  padding: 4px 2px 0;
+  border-top: 1px solid #ededf1;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+.canvas-access button {
+  min-height: 26px;
+  font-weight: 510;
+  color: #525460;
+}
+.canvas-access button:hover {
+  color: var(--ink);
+}
+.canvas-access-track {
+  width: 26px;
+  height: 16px;
+  padding: 2px;
+  border-radius: 20px;
+  background: #838692;
+}
+.canvas-access-track::after {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px #16163524;
+}
+.canvas-access [aria-checked='true'] .canvas-access-track {
+  background: var(--accent);
+}
+.canvas-access [aria-checked='true'] .canvas-access-track::after {
+  transform: translateX(10px);
+}
+.canvas-access [aria-checked='true'],
+.task-editor .btn.ghost.task-edit,
+.edit-granted {
+  color: var(--dark-accent);
+}
+.task-editor .btn.ghost.task-edit {
+  background: var(--tint);
+}
+.composer .canvas-access + .compose-foot {
+  padding-top: 0;
+  border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .canvas-access-track {
+    transition: background 0.15s;
+  }
+  .canvas-access-track::after {
+    transition: transform 0.15s;
+  }
+}
+/* Leave room for the access switch when the tools sit above the composer. */
+@container (max-width: 729px) {
+  main:has(> .composer .canvas-access) .canvas .dock {
+    bottom: max(124px, calc(110px + env(safe-area-inset-bottom)));
+  }
+}
+@media (max-height: 610px) {
+  main:has(> .composer .canvas-access) .canvas .dock {
+    bottom: 124px;
+  }
+  main:has(> .composer[data-active] .canvas-access) .canvas .dock {
+    display: none;
+  }
+}
+@media (max-height: 380px) {
+  main:has(> .composer .canvas-access) .canvas .focus-card {
+    max-height: max(136px, calc(100dvh - 166px));
+  }
+}
+@media (max-width: 374px) {
+  .task-editor .btn.ghost.task-edit {
+    white-space: normal;
+    flex-shrink: 1;
+  }
+}
+.edit-granted {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+  font-weight: 520;
+}
+.edit-empty {
+  display: block;
+  margin-top: 8px;
+}
+.canvas-edit {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.canvas-edit .change-symbol {
+  flex: none;
+}
+.canvas-edit.applied .change-caption small {
+  color: #187553;
+}
+.canvas-edit.conflict .change-symbol {
+  color: #a74530;
+  background: #fff0e7;
+}
+.canvas-edit.conflict .change-caption small {
+  color: #a74530;
+}
+.canvas-edit .edit-undo,
+.edit-conflict button {
+  padding: 6px 7px;
+  font-size: 12.5px;
+  font-weight: 540;
+  gap: 4px;
+  color: var(--dark-accent);
+}
+.canvas-edit .edit-undo:hover,
+.edit-conflict button:hover {
+  background: var(--tint);
+}
+.edit-conflict {
+  padding: 0 13px 11px;
+  color: #4a4c58;
+  font-size: 13px;
+}
+.edit-conflict button {
+  display: flex;
+  margin: 4px 0 -4px -7px;
+}
+.canvas-edit .edit-version,
+.canvas-edit summary,
+.canvas-edit .edit-change {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 9px 13px;
+  border-top: 1px solid #ededf1;
+  border-radius: 0;
+  font-size: 12.5px;
+  font-weight: 515;
+  color: #454651;
+  outline-offset: -3px;
+}
+.canvas-edit .edit-version {
+  color: var(--dark-accent);
+}
+.canvas-edit summary {
+  background: #fafafb;
+  cursor: pointer;
+}
+.canvas-edit summary::-webkit-details-marker {
+  display: none;
+}
+.canvas-edit details[open] summary svg {
+  transform: rotate(90deg);
+}
+.canvas-edit .edit-list {
+  max-height: min(300px, 32vh);
+  overflow: auto;
+}
+.canvas-edit .edit-list p {
+  font-size: 13px;
+  margin: 9px 13px;
+  color: #535560;
+}
+.canvas-edit .edit-change strong,
+.canvas-edit .edit-change small {
+  display: block;
+  font-weight: 450;
+}
+.canvas-edit .edit-change strong {
+  font-weight: 565;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.canvas-edit .edit-change strong span {
+  color: var(--dim);
+  font-weight: 445;
+}
+.canvas-edit .edit-version:hover,
+.canvas-edit summary:hover,
+.canvas-edit button.edit-change:hover {
+  color: var(--dark-accent);
+  background: #f6f4ff;
+}

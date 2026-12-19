@@ -1,0 +1,140 @@
+.modal.parent-agent {
+  width: min(514px, 100%);
+}
+.parent-agent .modal-body {
+  gap: 15px;
+  padding-top: 4px;
+}
+.parent-agent .modal-body > * {
+  flex: none;
+}
+.consultation-source,
+.parent-context > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.consultation-source svg,
+.parent-context svg {
+  flex: none;
+}
+.parent-fields {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 12px;
+}
+.parent-context {
+  display: grid;
+  gap: 6px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-top: -3px;
+  max-height: 135px;
+  overflow: auto;
+}
+.parent-context > div {
+  align-items: flex-start;
+}
+.parent-context svg {
+  margin-top: 1px;
+  color: var(--mute);
+}
+.parent-context > div:first-child {
+  color: var(--ink);
+}
+.parent-agent textarea {
+  min-height: 96px;
+  max-height: 38dvh;
+}
+.thread-heading .ask-parent.ib,
+.agent-heading .ask-parent.ib {
+  width: auto;
+  padding: 0 7px;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 525;
+  color: var(--dark-accent);
+}
+.agent-heading .ask-parent {
+  margin-left: auto;
+}
+.thread-heading .ask-parent.ib:hover,
+.agent-heading .ask-parent.ib:hover,
+.agent-entry .ask-from-agent:not(:disabled):hover,
+.consultation-link:hover {
+  color: var(--dark-accent);
+  background: var(--tint);
+}
+.thread-heading .ask-parent:disabled,
+.agent-heading .ask-parent:disabled {
+  color: var(--mute);
+}
+.agent-entry .ask-from-agent {
+  font-size: 12.5px;
+  font-weight: 525;
+  padding: 4px 6px;
+  margin: -5px 0 10px 23px;
+  gap: 5px;
+}
+.ask-from-agent:not(:disabled) {
+  color: var(--dark-accent);
+}
+.agent-entry .ask-from-agent + .show-agent-response {
+  margin-left: 3px;
+}
+.consultation-direction {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--dark-accent);
+  font-weight: 535;
+  margin-bottom: 3px;
+}
+.consultation-link {
+  max-width: 100%;
+  color: var(--dark-accent);
+  background: #f6f4ff;
+  gap: 5px;
+  padding: 4px 7px;
+  margin: 0 0 8px;
+  line-height: 1.5;
+  font-size: 12.5px;
+  font-weight: 530;
+  vertical-align: top;
+}
+.consultation-activity {
+  border-left: 2px solid #d4caef;
+  padding-left: 9px;
+  margin-bottom: 10px;
+}
+.consultation-activity .consultation-link {
+  margin-bottom: 4px;
+}
+@container (max-width: 375px) {
+  .agent-heading .ask-parent.ib,
+  .thread-heading .ask-parent.ib {
+    padding: 0;
+    width: 28px;
+  }
+  .agent-heading .ask-parent > span,
+  .thread-heading .ask-parent > span {
+    display: none;
+  }
+}
+@media (max-width: 525px) {
+  .parent-fields {
+    grid-template-columns: 1fr;
+  }
+  .agents-dialog .agent-heading .ask-parent > span {
+    display: none;
+  }
+  .agents-dialog .agent-heading {
+    gap: 6px;
+  }
+}

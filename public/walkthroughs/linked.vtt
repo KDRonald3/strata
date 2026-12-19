@@ -1,0 +1,117 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:03.798
+Let’s start with an empty
+project called Atlas OS.
+
+2
+00:00:03.798 --> 00:00:08.005
+I’ve linked two temporary copies
+of T3 Code on this computer.
+
+3
+00:00:08.755 --> 00:00:11.043
+The model is scripted for this demo.
+
+4
+00:00:11.043 --> 00:00:15.619
+The connection and the commands are
+real. I’ll choose Supervised access.
+
+5
+00:00:16.369 --> 00:00:20.113
+Here’s the linked computer. I’ll
+use its Remote project and keep
+
+6
+00:00:20.113 --> 00:00:24.033
+the thread supervised. This is where
+you’d choose your Codex model.
+
+7
+00:00:25.913 --> 00:00:28.943
+I’ll ask for a first sketch,
+with one constraint.
+
+8
+00:00:28.943 --> 00:00:33.519
+Keep drivers replaceable. Let’s see
+how that shows up in the architecture.
+
+9
+00:00:34.469 --> 00:00:38.377
+Here’s the proposal. Seven
+components, with six connections.
+
+10
+00:00:38.377 --> 00:00:43.133
+I can see the whole system before
+committing anything to my working copy.
+
+11
+00:00:43.783 --> 00:00:49.016
+I’ll check the driver host. It runs in
+its own process. Let’s apply the design.
+
+12
+00:00:50.646 --> 00:00:55.698
+With the driver host selected, I’ll switch
+to Ask. I want to test that boundary.
+
+13
+00:00:56.998 --> 00:00:58.903
+What survives a driver restart?
+
+14
+00:00:58.903 --> 00:01:03.083
+This sends the question to the same
+thread, in the linked workspace.
+
+15
+00:01:04.203 --> 00:01:08.991
+Here’s the actual Node command. One
+child exits with code forty-two.
+
+16
+00:01:08.991 --> 00:01:11.174
+The replacement exits normally.
+
+17
+00:01:11.174 --> 00:01:14.907
+The supervisor stays alive,
+and all four checks pass.
+
+18
+00:01:15.907 --> 00:01:18.500
+I’ll bring the answer onto the diagram.
+
+19
+00:01:18.500 --> 00:01:22.290
+In Canvas mode, it opens right
+where the driver host was.
+
+20
+00:01:22.940 --> 00:01:28.163
+I’ll keep this passage as a decision. Now
+the driver host has a little Why button.
+
+21
+00:01:29.563 --> 00:01:32.421
+Let’s save version one, Driver isolation.
+
+22
+00:01:32.421 --> 00:01:36.117
+I can come back to this
+layout as the design evolves.
+
+23
+00:01:36.767 --> 00:01:41.469
+Clicking Why brings back the command
+and the limits of the experiment.
+
+24
+00:01:41.469 --> 00:01:46.372
+We tested process isolation. Hardware
+recovery is still an open question.
+

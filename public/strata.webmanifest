@@ -1,0 +1,15 @@
+{
+  "id": "/strata",
+  "name": "Strata",
+  "short_name": "Strata",
+  "description": "Design software systems, revisit decisions and run experiments with T3 Code.",
+  "start_url": "/strata",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#fafaf9",
+  "icons": [
+    { "src": "/strata-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/strata-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

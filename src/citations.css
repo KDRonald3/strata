@@ -1,0 +1,404 @@
+/* Selection controls stay out of document flow so highlighting a sentence
+   never changes the line breaks underneath the cursor. */
+.passage-actions {
+  position: fixed;
+  inset: auto;
+  z-index: 1200;
+  margin: 0;
+  width: max-content;
+  padding: 4px;
+  border-radius: 11px;
+  background: #272630;
+  border: 1px solid #17171e;
+  box-shadow:
+    0 2px 4px #15142220,
+    0 5px 18px #15142224,
+    inset 0 1px #ffffff12;
+  color: white;
+  line-height: 1.2;
+  font-size: 12.5px;
+  font-weight: 540;
+  user-select: none;
+  overflow: visible;
+  white-space: nowrap;
+}
+.passage-actions:popover-open {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.passage-actions button {
+  gap: 6px;
+  padding: 0 9px;
+  height: 28px;
+  border-radius: 6px;
+  vertical-align: middle;
+}
+.passage-actions button:hover,
+.passage-actions button:focus-visible {
+  background: #454450;
+  outline-color: #d2caff;
+}
+.passage-actions button:first-child svg {
+  color: #cfc3ff;
+}
+.passage-actions button:last-child {
+  padding: 0 6px;
+  color: #d2d1dc;
+}
+.passage-actions button:last-child::before {
+  content: '';
+  display: block;
+  height: 14px;
+  width: 1px;
+  background: #ffffff3b;
+  margin: 0 2px 0 -7px;
+}
+::highlight(strata-quoting) {
+  background-color: #c5d5ff;
+  color: #1d2544;
+}
+.citation-editor {
+  position: fixed;
+  inset: auto;
+  z-index: 1240;
+  width: 320px;
+  margin: 0;
+  padding: 10px 12px 9px;
+  border-radius: 10px;
+  border: 1px solid #dedee5;
+  box-shadow:
+    0 2px 4px #1215220a,
+    0 15px 32px -8px #10132938;
+  color: #252634;
+  background: white;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+.citation-editor textarea {
+  display: block;
+  width: 100%;
+  padding: 3px 3px 4px;
+  min-height: 64px;
+  max-height: 160px;
+  resize: none;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  line-height: 20px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.citation-editor textarea::placeholder {
+  color: #717382;
+}
+.citation-editor textarea:disabled {
+  color: var(--mute);
+}
+.citation-editor p[role='alert'] {
+  margin: 4px 3px 10px;
+  font-size: 13px;
+  font-weight: 520;
+}
+.citation-context {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 3px 3px 9px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  color: #5c6076;
+}
+.citation-context svg {
+  flex-shrink: 0;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.citation-context span,
+.citation-source span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.citation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.citation-actions small {
+  margin-right: auto;
+  color: var(--mute);
+}
+.citation-actions button {
+  gap: 6px;
+  padding: 0 8px;
+  height: 26px;
+  font-size: 12.5px;
+  font-weight: 525;
+  color: #626474;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.citation-actions button:hover:not(:disabled) {
+  background: #f0f1f6;
+}
+.citation-actions .save {
+  background: #3457d9;
+  color: white;
+  font-weight: 580;
+  box-shadow: 0 1px 2px #2b49b333;
+}
+.citation-actions .save:hover:not(:disabled) {
+  background: #2649c6;
+}
+.citation-actions .discard {
+  color: #ac3438;
+}
+.citation-actions .send-draft {
+  border: 1px solid #d5d6df;
+  box-shadow: 0 1px 2px #1518280d;
+  background: white;
+  color: var(--ink);
+}
+.citation-actions .send-draft:disabled {
+  color: #858690;
+  border-color: #e4e4ec;
+  box-shadow: none;
+}
+.citation-actions kbd {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  opacity: 0.78;
+  font: inherit;
+  font-size: 11.5px;
+}
+/* The editable field contains a flat mix of plain text and atomic chips. */
+.inline-instruction {
+  position: relative;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  word-wrap: break-word;
+  font-variant-ligatures: none;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  caret-color: #1e2334;
+  cursor: text;
+}
+.inline-instruction .ProseMirror-separator {
+  display: inline;
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: none;
+}
+.inline-instruction .citation {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  max-width: 100%;
+  margin: 0 1px 1px 0;
+  border-radius: 6px;
+  color: #3157cc;
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 21px;
+  user-select: none;
+}
+.inline-instruction .citation:hover,
+.inline-instruction .citation:focus-within {
+  background: #eef2ff;
+}
+.inline-instruction .citation button {
+  height: 22px;
+  width: 21px;
+  border-radius: 5px;
+  gap: 3px;
+}
+.inline-instruction .citation button:hover,
+.inline-instruction .citation button:focus-visible {
+  color: #1b3eaf;
+  background: #e0e8ff;
+}
+.inline-instruction .citation [data-action='source'] {
+  width: auto;
+  min-width: 0;
+  flex-shrink: 1;
+  padding-inline: 2px;
+}
+.inline-instruction .citation [data-action='source'] span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inline-instruction .citation svg {
+  flex-shrink: 0;
+}
+.inline-instruction .citation [data-action='remove'] {
+  color: #737789;
+}
+.citation button:focus-visible {
+  outline-offset: -2px;
+}
+.user-copy .citation,
+.source-text .citation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is(.user-copy, .source-text) :is(p, .citation) + .citation,
+:is(.user-copy, .source-text) .citation + p {
+  margin-top: 9px;
+}
+.citation-source {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 9px;
+  border-left: 2px solid #9caaea;
+  border-radius: 3px 7px 7px 3px;
+  background: #ffffffb8;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  font-size: 12.8px;
+  line-height: 1.45;
+  font-weight: 455;
+  color: #4b5067;
+}
+.citation-source span {
+  white-space: pre-line;
+}
+.citation-source svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #516abe;
+}
+.citation-source svg:last-child {
+  opacity: 0;
+}
+.citation-source:hover,
+.citation-source:focus-visible {
+  background: #e5ebff;
+}
+.citation-source:hover svg:last-child,
+.citation-source:focus-visible svg:last-child {
+  opacity: 1;
+}
+.citation .citation-comment {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.agent-excerpt {
+  cursor: text;
+  user-select: text;
+}
+.agent-entry .show-agent-response {
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 535;
+  margin: -5px 0 10px 23px;
+  color: var(--dark-accent);
+  padding: 4px 6px;
+}
+.show-agent-response:hover {
+  background: var(--tint);
+}
+.show-agent-response[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.agent-response {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0 0 16px 28px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #35343d;
+}
+@media (pointer: coarse) {
+  .passage-actions button {
+    height: 36px;
+    padding: 0 12px;
+  }
+  .citation-editor textarea {
+    font-size: 16px;
+  }
+  .citation-actions button {
+    height: 36px;
+  }
+  .inline-instruction .citation button {
+    min-width: 30px;
+    height: 34px;
+  }
+  .inline-instruction .citation [data-action='source'] {
+    min-width: 0;
+  }
+  .citation-source svg:last-child {
+    opacity: 1;
+  }
+}
+
+/* Leave the full width for editable text and both chip controls on a phone. */
+@container (max-width: 960px) {
+  .composer.float .composer-controls:has(.inline-instruction) {
+    display: grid;
+    grid-template-columns: auto 1fr 35px 35px;
+    grid-template-rows: auto 35px;
+  }
+  .composer.float .composer-controls:has(.inline-instruction) .bar {
+    display: none;
+  }
+  .composer.float .composer-controls:has(.inline-instruction) .mode-picker span {
+    display: inline;
+  }
+  .composer.float .inline-instruction {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    width: 100%;
+    max-height: min(126px, 22dvh);
+    padding: 4px;
+  }
+  .composer.float .inline-instruction ~ .add-context {
+    grid-column: 3;
+  }
+}
+.citation-editor:not([data-show-context]) .citation-context {
+  display: none;
+}
+.citation-editor .new-discussion {
+  margin: 0 3px 6px;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.citation-actions .citation-attach {
+  margin-right: auto;
+  padding: 0 5px;
+}
+.citation-actions .save:disabled {
+  background: #ebeaf0;
+  color: var(--mute);
+  box-shadow: none;
+}
+.inline-instruction .citation img {
+  width: 21px;
+  height: 17px;
+  flex: none;
+  border-radius: 3px;
+  border: 1px solid #392b6126;
+  object-fit: cover;
+}
